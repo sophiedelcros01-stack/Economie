@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Révisions BAC · STMG</title>
+<meta name="theme-color" content="#0f7b8a">
+<meta name="description" content="Application de révision pour les élèves de STMG, par niveau et par matière : cours, cas BAC, QCM, vrai / faux et flashcards.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Révisions STMG">
+<style>
+:root{
+  --ivoire:#fbf6e9; --carte:#fffdf6; --encre:#23343b; --doux:#5d6d73; --trait:#e3dbc3;
+  --orange:#e8741c; --orange-l:#fbe0c9; --canard:#0f7b8a; --canard-l:#cfe7ea;
+  --ok:#2f9e44; --ko:#d62828; --theme:#0f7b8a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0;background:var(--ivoire);color:var(--encre);overflow-x:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:17px;line-height:1.5}
+[hidden]{display:none !important}
+.wrap{max-width:680px;margin:0 auto;padding:12px 14px calc(14px + env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;min-width:0}
+h1,h2,h3,h4,p,ul{overflow-wrap:anywhere}
+h1{font-size:1.9rem;line-height:1.15;margin:0}
+h2{font-size:1.3rem;line-height:1.25;margin:0 0 6px}
+h3{font-size:1.1rem;margin:18px 0 8px;color:var(--theme)}
+h4{font-size:.95rem;margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--doux)}
+svg{max-width:100%;height:auto;display:block}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* Accueil */
+.hero{background:var(--canard);color:#fff;border-radius:24px;padding:20px 18px;margin-top:4px}
+.hero .niveau{margin:0 0 4px;font-size:.95rem;opacity:.92;letter-spacing:.03em}
+.hero .sous{margin:6px 0 0;font-size:.95rem;opacity:.95}
+.prog{margin:16px 0 4px}
+.prog-barre{height:14px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden}
+.prog-barre > span{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .4s}
+.prog-txt{margin:6px 0 0;font-size:.92rem}
+.install{margin:14px 0;background:var(--carte);border:2px solid var(--orange-l);border-radius:18px;padding:4px 14px}
+.install summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--orange);cursor:pointer}
+.install p{margin:6px 0}
+.install ol{margin:4px 0 10px;padding-left:22px}
+.theme-titre{display:flex;align-items:center;gap:10px;margin:20px 0 8px;font-size:1.05rem;font-weight:800;color:var(--theme)}
+.theme-titre::before{content:"";width:14px;height:14px;border-radius:5px;background:var(--theme);flex:none}
+.carte-chap{display:block;width:100%;text-align:left;background:var(--carte);border:2px solid var(--trait);border-left:10px solid var(--theme);border-radius:20px;padding:14px 14px;margin:0 0 12px;min-height:84px}
+.carte-chap .num{font-size:.8rem;color:var(--doux);margin:0}
+.carte-chap .titre{font-size:1.1rem;font-weight:800;margin:2px 0 4px}
+.carte-chap .resume{font-size:.9rem;color:var(--doux);margin:0 0 8px}
+.pastilles{display:flex;flex-wrap:wrap;gap:6px}
+.pastille{font-size:.78rem;padding:3px 10px;border-radius:99px;background:#efe8d2;color:var(--doux)}
+.pastille.fait{background:var(--theme);color:#fff}
+.carte-chap.valide{border-color:var(--ok);border-left-color:var(--ok)}
+.badge-valide{display:inline-block;margin-left:8px;font-size:.78rem;background:var(--ok);color:#fff;border-radius:99px;padding:2px 10px;vertical-align:middle}
+
+/* Chapitre */
+.barre-haut{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.nav-btn{background:var(--carte);border:2px solid var(--trait);border-radius:16px;min-height:48px;padding:8px 16px;font-weight:700}
+.nav-btn.retour{flex:none}
+.titre-chap{margin:0;font-size:1.1rem;font-weight:800;color:var(--theme);line-height:1.2}
+.onglets{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.onglet{flex:0 0 auto;scroll-snap-align:start;min-height:50px}
+.onglet[aria-selected="true"]{background:var(--theme);border-color:var(--theme);color:#fff}
+.onglet .coche{margin-left:6px;color:var(--ok);font-weight:900}
+.onglet[aria-selected="true"] .coche{color:#fff}
+.contenu{background:transparent}
+.intro{background:var(--carte);border-radius:18px;border:2px solid var(--trait);padding:12px 14px}
+.intro p{margin:0 0 6px}
+.intro p:last-child{margin:0}
+.section{margin-top:18px;background:var(--carte);border:2px solid var(--trait);border-radius:20px;padding:12px 14px}
+.section h3{margin-top:4px}
+.illu{margin:6px 0 12px;background:var(--canard-l);border-radius:16px;padding:8px}
+.illu.orange{background:var(--orange-l)}
+.points{margin:8px 0;padding-left:20px}
+.points li{margin:5px 0}
+.formule{border:3px solid var(--orange);background:var(--orange-l);border-radius:16px;padding:10px 14px;margin:12px 0;font-weight:800;text-align:center}
+.t-titre{margin:12px 0 4px;font-weight:800;font-size:.95rem}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--trait);margin:6px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:.82rem;line-height:1.35}
+th,td{padding:7px 8px;border:1px solid var(--trait);text-align:left;vertical-align:top;overflow-wrap:break-word;word-break:normal;hyphens:manual}
+tbody th{min-width:5.6em}
+thead th{background:var(--theme);color:#fff;border-color:var(--theme)}
+tbody th{background:var(--canard-l)}
+.retenir{margin-top:18px;background:var(--orange-l);border:3px solid var(--orange);border-radius:20px;padding:12px 14px}
+.retenir h3{color:var(--orange);margin:2px 0 6px}
+.retenir ol{margin:0;padding-left:22px}
+.retenir li{margin:6px 0}
+
+/* Cas */
+.encadre{background:var(--carte);border:2px solid var(--trait);border-radius:18px;padding:12px 14px;margin:12px 0}
+.encadre.regle{border-color:var(--canard);background:#f0f8f9}
+.encadre p{margin:0 0 6px}
+.cas-q{background:var(--carte);border:2px solid var(--trait);border-radius:18px;padding:12px 14px;margin:12px 0}
+.cas-q-t{margin:0 0 8px}
+.reveal{width:100%;background:var(--canard);border-color:var(--canard);color:#fff}
+.correction{margin-top:10px;border-top:2px dashed var(--trait);padding-top:8px;font-size:.96rem}
+.correction p{margin:0 0 8px}
+
+/* QCM / VF */
+.q-block{background:var(--carte);border:2px solid var(--trait);border-radius:20px;padding:14px}
+.q-count{margin:0 0 6px;font-size:.85rem;color:var(--doux);font-weight:700}
+.q-text{margin:0 0 10px;font-weight:700;font-size:1.05rem}
+.rep{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;min-height:54px;padding:12px 14px;margin:8px 0;border:2px solid #d9d2bd;border-radius:16px;background:#fff;overflow-wrap:anywhere}
+.rep .lettre{flex:none;width:28px;height:28px;border-radius:50%;background:var(--canard-l);color:var(--canard);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.rep.ok,.rep.ko{color:#fff;font-weight:700}
+.rep.ok .lettre,.rep.ko .lettre{background:rgba(255,255,255,.28);color:#fff}
+.vf-reps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vf-reps .rep{justify-content:center;align-items:center;text-align:center;font-weight:800;margin:4px 0}
+.expl{margin-top:10px;background:#f3efe0;border-radius:14px;padding:10px 12px;font-size:.95rem}
+.expl p{margin:0}
+.suivant{width:100%;margin-top:12px;background:var(--orange);border-color:var(--orange);color:#fff}
+.score-box{background:var(--carte);border:3px solid var(--theme);border-radius:22px;padding:18px;text-align:center}
+.score-box .gros{font-size:2.4rem;font-weight:900;color:var(--theme);margin:0}
+.score-box p{margin:4px 0}
+.recommencer{margin-top:10px;width:100%}
+
+/* Flashcards */
+.cartes-grille{display:grid;grid-template-columns:1fr;gap:12px}
+.carte{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:150px;padding:16px;border-radius:22px;border:3px solid var(--theme);background:var(--carte);font-size:1.05rem;overflow-wrap:anywhere}
+.carte .recto{font-weight:900;font-size:1.2rem;color:var(--theme)}
+.carte .verso{font-size:.98rem;text-align:left}
+.carte.retournee{background:var(--theme);color:#fff}
+.carte .astuce{display:block;margin-top:8px;font-size:.78rem;color:var(--doux);font-weight:400}
+.compteur{text-align:center;font-weight:700;margin:4px 0 10px;color:var(--doux)}
+.fini{background:var(--ok);color:#fff;border-radius:16px;padding:12px;text-align:center;font-weight:700;margin-top:12px}
+
+footer{margin-top:22px;text-align:center;font-size:.85rem;color:var(--doux);padding:10px 0 0;border-top:2px solid var(--trait)}
+
+/* Navigation multi-niveaux / matières */
+.etape{font-size:1.15rem;margin:18px 0 10px}
+.carte-nav{display:block;width:100%;text-align:left;background:var(--carte);border:2px solid var(--trait);border-left:10px solid var(--theme);border-radius:22px;padding:16px 16px;margin:0 0 12px;min-height:92px}
+.nav-titre{display:block;font-size:1.3rem;font-weight:800;color:var(--theme)}
+.nav-sous{font-size:.85rem;font-weight:700;color:var(--doux);margin-left:4px}
+.nav-icone{font-size:1.4rem}
+.nav-detail{display:block;font-size:.9rem;color:var(--doux);margin:2px 0 10px}
+.mini-barre{height:10px;border-radius:99px;background:#efe8d2;overflow:hidden}
+.mini-barre > span{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .4s}
+.bloc-prog{background:var(--carte);border:2px solid var(--trait);border-radius:18px;padding:12px 14px;margin:4px 0 6px}
+.prog-txt-matiere{margin:8px 0 0;font-size:.92rem;color:var(--doux)}
+.vide{background:var(--carte);border:2px dashed var(--trait);border-radius:16px;padding:14px;color:var(--doux)}
+
+/* Illustrations SVG */
+.il-fond{fill:#fffdf6}
+.il-ligne{stroke:#0f7b8a;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.il-ligne-or{stroke:#e8741c;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.il-teal{fill:#0f7b8a}.il-teal-l{fill:#cfe7ea}.il-or{fill:#e8741c}.il-or-l{fill:#fbe0c9}.il-ivoire{fill:#fffdf6}
+.il-t{font:700 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#23343b;text-anchor:middle}
+.il-s{font:600 10.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#23343b;text-anchor:middle}
+.il-b{font:700 11px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#fffdf6;text-anchor:middle}
+.il-g{font:900 28px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#0f7b8a;text-anchor:middle}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main id="app" aria-live="polite"></main>
+  <footer id="pied"></footer>
+</div>
+
+<script>
+/* ============================================================
+   RÉGLAGES À MODIFIER (une seule fois)
+   ============================================================ */
+const APP = {
+  lycee: "[nom du lycée]",
+  ville: "[ville]",
+  cle: "revisions-bac-droit-stmg"   // clé de stockage local (localStorage) : ne pas changer, sinon la progression est perdue
+};
+
+/* ============================================================
+   DONNÉES
+   - NIVEAUX   : Première, Terminale…
+   - MATIERES  : chaque matière est rattachée à un niveau (champ niveau)
+   - THEMES    : chaque thème est rattaché à une matière (champ matiere)
+   - CHAPITRES : chaque chapitre est rattaché à un thème (champ theme)
+   Pour ajouter un chapitre : ajouter un objet à CHAPITRES (et un thème / une matière si besoin).
+   Le moteur plus bas n'a jamais à être modifié.
+   ============================================================ */
+const NIVEAUX = [
+  { id: "premiere",  nom: "Première",  sous: "STMG" },
+  { id: "terminale", nom: "Terminale", sous: "STMG" }
+];
+const MATIERES = [
+  { id: "droit",    niveau: "premiere",  nom: "Droit",    icone: "⚖️", couleur: "#0f7b8a" },
+  { id: "economie", niveau: "terminale", nom: "Économie", icone: "📈", couleur: "#c8501a" }
+];
+const THEMES = [
+  { id: "contrat",       matiere: "droit",    nom: "Le contrat", couleur: "#0f7b8a" },
+  { id: "etat-economie", matiere: "economie", nom: "Thème 6 · Comment l’État peut-il intervenir dans l’économie ?", couleur: "#c8501a" }
+];
+
+const CHAPITRES = [
+{
+  id: "formation-du-contrat",
+  theme: "contrat",
+  numero: "",
+  titre: "La formation du contrat",
+  resume: "Accord de volontés, conditions de validité, nullité et protection du consommateur.",
+
+  cours: {
+    intro: [
+      "Un contrat est un accord par lequel deux personnes ou plus décident de s’engager l’une envers l’autre.",
+      "Pour que la loi le reconnaisse, il doit réunir trois conditions : un consentement sincère, des parties capables et un contenu autorisé.",
+      "S’il en manque une, le contrat peut être annulé ; et quand le client est un consommateur, la loi le protège davantage."
+    ],
+    sections: [
+      {
+        titre: "1. Le contrat et les obligations",
+        alt: "Schéma : le vendeur fait une offre, l’acheteur répond par une acceptation ; leur accord forme le contrat.",
+        svg: `<svg viewBox="0 0 320 170" role="img" aria-label="Offre et acceptation entre un vendeur et un acheteur">
+<rect class="il-fond" x="2" y="2" width="316" height="166" rx="16"/>
+<circle class="il-teal" cx="50" cy="52" r="16"/><path class="il-teal" d="M24 116 q0-36 26-36 q26 0 26 36z"/>
+<text class="il-t" x="50" y="136">Vendeur</text>
+<circle class="il-or" cx="270" cy="52" r="16"/><path class="il-or" d="M244 116 q0-36 26-36 q26 0 26 36z"/>
+<text class="il-t" x="270" y="136">Acheteur</text>
+<text class="il-s" x="160" y="46">Offre</text>
+<line class="il-ligne" x1="86" y1="56" x2="228" y2="56"/><polygon class="il-teal" points="236,56 224,49 224,63"/>
+<rect class="il-teal" x="100" y="66" width="120" height="24" rx="12"/>
+<text class="il-b" x="160" y="82">Accord = contrat</text>
+<line class="il-ligne-or" x1="234" y1="100" x2="92" y2="100"/><polygon class="il-or" points="84,100 96,93 96,107"/>
+<text class="il-s" x="160" y="118">Acceptation</text>
+<text class="il-s" x="160" y="158">Chacun devient créancier et débiteur</text>
+</svg>`,
+        blocs: [
+          { type: "formule", texte: "Contrat = offre + acceptation → des obligations naissent entre les parties" },
+          { type: "points", items: [
+            "Les parties doivent s’entendre sur l’essentiel : le bien ou le service, et son prix.",
+            "Image utile : le contrat est la règle d’un jeu et les parties en sont les joueurs.",
+            "L’écrit n’est pas indispensable pour qu’un contrat existe, mais il permet de prouver l’accord si un désaccord survient. Un contrat écrit est découpé en clauses, c’est-à-dire en paragraphes."
+          ]},
+          { type: "tableau", titre: "Qui doit quoi dans une vente ?", entetes: ["Notion", "Définition", "L’acheteur / le vendeur"], lignes: [
+            ["Créancier", "Personne en droit de réclamer ce qui lui est dû", "Acheteur : exige le transfert de propriété. Vendeur : exige le prix."],
+            ["Débiteur", "Personne tenue de fournir ce qu’elle a promis", "Acheteur : doit le prix. Vendeur : doit transférer la propriété."]
+          ]},
+          { type: "tableau", titre: "Deux niveaux d’engagement", entetes: ["", "Obligation de moyens", "Obligation de résultat"], lignes: [
+            ["Le débiteur s’engage à", "Tout mettre en œuvre pour réussir", "Atteindre le but promis"],
+            ["Exemple", "Le médecin", "Le transporteur de marchandises"],
+            ["Question à se poser", "A-t-il fait tout son possible ?", "Le résultat promis est-il atteint ?"]
+          ]},
+          { type: "points", items: [
+            "Liberté contractuelle : la volonté des parties suffit à créer des obligations (consensualisme), dans le respect de l’ordre public.",
+            "Bonne foi : le contrat se forme et s’exécute loyalement. Les parties se doivent notamment information et conseil.",
+            "Force obligatoire : une fois conclu, le contrat s’impose aux parties comme le ferait une loi."
+          ]}
+        ]
+      },
+      {
+        titre: "2. Les conditions de validité",
+        alt: "Schéma : un temple dont les trois piliers sont le consentement, la capacité et le contenu licite.",
+        svg: `<svg viewBox="0 0 320 170" role="img" aria-label="Trois piliers : consentement, capacité, contenu licite">
+<rect class="il-fond" x="2" y="2" width="316" height="166" rx="16"/>
+<polygon class="il-or" points="30,50 160,14 290,50"/>
+<rect class="il-teal" x="30" y="50" width="260" height="18" rx="4"/>
+<text class="il-b" x="160" y="63">Contrat valable</text>
+<rect class="il-teal-l" x="30" y="74" width="84" height="68" rx="6" stroke="#0f7b8a" stroke-width="3"/>
+<text class="il-s" x="72" y="98">Consentement</text><text class="il-s" x="72" y="112">libre et</text><text class="il-s" x="72" y="126">éclairé</text>
+<rect class="il-teal-l" x="118" y="74" width="84" height="68" rx="6" stroke="#0f7b8a" stroke-width="3"/>
+<text class="il-s" x="160" y="104">Capacité</text><text class="il-s" x="160" y="118">de contracter</text>
+<rect class="il-teal-l" x="206" y="74" width="84" height="68" rx="6" stroke="#0f7b8a" stroke-width="3"/>
+<text class="il-s" x="248" y="104">Contenu</text><text class="il-s" x="248" y="118">licite</text>
+<rect class="il-teal" x="26" y="142" width="268" height="12" rx="4"/>
+<text class="il-s" x="160" y="165">Les trois piliers sont cumulatifs</text>
+</svg>`,
+        blocs: [
+          { type: "formule", texte: "Validité = consentement libre et éclairé + capacité + contenu licite (conditions cumulatives)" },
+          { type: "tableau", titre: "Les trois vices du consentement", entetes: ["Vice", "De quoi s’agit-il ?", "À retenir"], lignes: [
+            ["Erreur", "Une fausse idée de la réalité", "Elle doit être déterminante : sans elle, la victime n’aurait pas contracté."],
+            ["Dol", "Une tromperie volontaire pour pousser l’autre à contracter", "C’est une erreur provoquée par l’autre partie."],
+            ["Violence", "Une menace qui fait craindre un mal", "On accepte par peur : le consentement n’est pas libre."]
+          ]},
+          { type: "points", items: [
+            "Le consentement est la volonté exprimée, de manière expresse ou tacite. Le contrat naît de la rencontre d’une offre et d’une acceptation.",
+            "Si le consentement est vicié, il n’y a pas de véritable accord : le contrat peut être annulé."
+          ]},
+          { type: "tableau", titre: "La capacité de contracter", entetes: ["Personne", "Pour contracter, elle doit…"], lignes: [
+            ["Mineur", "Agir par l’intermédiaire de ses parents"],
+            ["Majeur protégé (tutelle, curatelle)", "Être représenté ou assisté, selon sa mesure de protection"]
+          ]},
+          { type: "points", items: [
+            "Contenu licite : tout n’est pas permis. L’objet du contrat ne doit pas aller contre l’ordre public (exemples : vendre des organes ou de la drogue est interdit)."
+          ]}
+        ]
+      },
+      {
+        titre: "3. Sanction et protection du consommateur",
+        alt: "Schéma : à gauche un contrat barré par une croix (nullité), à droite un calendrier de 14 jours et un bouclier (consommateur protégé).",
+        svg: `<svg viewBox="0 0 320 170" role="img" aria-label="Nullité du contrat, délai de rétractation de 14 jours, consommateur protégé">
+<rect class="il-fond" x="2" y="2" width="316" height="166" rx="16"/>
+<rect class="il-ivoire" x="24" y="26" width="70" height="92" rx="8" stroke="#0f7b8a" stroke-width="3"/>
+<line class="il-ligne" x1="36" y1="42" x2="82" y2="42"/><line class="il-ligne" x1="36" y1="54" x2="82" y2="54"/><line class="il-ligne" x1="36" y1="66" x2="70" y2="66"/>
+<path d="M38 74 L80 112 M80 74 L38 112" stroke="#e8741c" stroke-width="6" stroke-linecap="round" fill="none"/>
+<text class="il-t" x="59" y="138">Nullité</text><text class="il-s" x="59" y="154">contrat effacé</text>
+<rect class="il-ivoire" x="140" y="30" width="76" height="86" rx="10" stroke="#0f7b8a" stroke-width="3"/>
+<path class="il-or" d="M140 40 a10 10 0 0 1 10 -10 h56 a10 10 0 0 1 10 10 v12 h-76z"/>
+<text class="il-g" x="178" y="92">14</text><text class="il-s" x="178" y="108">jours</text>
+<text class="il-t" x="178" y="138">Rétractation</text><text class="il-s" x="178" y="154">achat à distance</text>
+<path class="il-teal" d="M266 30 l30 10 v26 q0 24 -30 38 q-30 -14 -30 -38 v-26z"/>
+<path d="M252 66 l11 11 l19 -22" stroke="#fffdf6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text class="il-t" x="266" y="138">Consommateur</text><text class="il-s" x="266" y="154">mieux protégé</text>
+</svg>`,
+        blocs: [
+          { type: "points", items: [
+            "Si l’une des trois conditions manque, le contrat est nul : il est considéré comme n’ayant jamais existé, et chaque partie rend ce qu’elle a reçu."
+          ]},
+          { type: "tableau", titre: "Deux sortes de nullité", entetes: ["", "Nullité relative", "Nullité absolue"], lignes: [
+            ["Qui peut la demander au juge ?", "Seulement la personne que la loi protège (par exemple celle qui a été trompée)", "Toute personne qui y a intérêt, et le ministère public"],
+            ["Idée", "Défendre une personne", "Défendre l’ordre public"]
+          ]},
+          { type: "points", items: [
+            "Consommateur : personne qui n’agit pas pour son activité professionnelle. Le cyberconsommateur est celui qui achète sur Internet.",
+            "Face à lui, le professionnel doit une information renforcée.",
+            "Pour un contrat conclu à distance, le consommateur a un droit de rétractation : 14 jours pour revenir sur son engagement. C’est une exception : en principe, un contrat conclu s’impose."
+          ]},
+          { type: "formule", texte: "Droit de rétractation = 14 jours (achat d’un bien à distance : le délai court dès la réception)" },
+          { type: "points", items: [
+            "Actualité : depuis le 19 juin 2026, les sites marchands doivent proposer une fonction pour se rétracter directement en ligne."
+          ]}
+        ]
+      }
+    ],
+    retenir: [
+      "Un contrat est un accord de volontés (offre + acceptation) qui crée des obligations entre un créancier et un débiteur.",
+      "Obligation de moyens : tout mettre en œuvre. Obligation de résultat : atteindre le but promis.",
+      "Trois conditions cumulatives de validité : consentement libre et éclairé, capacité, contenu licite.",
+      "Erreur déterminante, dol et violence vicient le consentement : le contrat peut être annulé et est alors censé n’avoir jamais existé.",
+      "Nullité relative : seule la personne protégée agit. Nullité absolue : toute personne intéressée et le ministère public. Le consommateur bénéficie d’une information renforcée et de 14 jours de rétractation à distance."
+    ]
+  },
+
+  cas: {
+    titre: "Le vélo électrique d’Inès",
+    alt: "Dessin d’un vélo électrique : l’annonce promet 80 km d’autonomie mais la batterie n’en offre que 30.",
+    svg: `<svg viewBox="0 0 320 170" role="img" aria-label="Vélo électrique : 80 km annoncés, 30 km réels">
+<rect class="il-fond" x="2" y="2" width="316" height="166" rx="16"/>
+<circle class="il-ligne" cx="80" cy="108" r="30"/><circle class="il-ligne" cx="240" cy="108" r="30"/>
+<path class="il-ligne" d="M80 108 L125 70 L205 70 L240 108 M125 70 L140 108 L205 70 M140 108 L80 108 M205 70 L200 54 L218 54 M117 64 L136 64"/>
+<rect class="il-or" x="150" y="82" width="28" height="12" rx="3" transform="rotate(-20 164 88)"/>
+<rect class="il-or-l" x="84" y="10" width="152" height="30" rx="12" stroke="#e8741c" stroke-width="2"/>
+<polygon class="il-or-l" points="150,40 160,40 158,48"/>
+<text class="il-t" x="160" y="30">Annonce : 80 km</text>
+<text class="il-t" x="160" y="132" style="fill:#b3510c">Réel : 30 km</text>
+<text class="il-s" x="160" y="162">Annoncé ne veut pas dire exact</text>
+</svg>`,
+    situation: "Le 5 janvier 2027, Inès, 16 ans, commande sur le site RecycloVélo.fr un vélo électrique reconditionné au prix de 1 890 €. L’annonce promet « batterie remplacée à neuf, 80 km d’autonomie ». Or le vendeur sait que la batterie date de 2019 et ne tient que 30 km. Inès règle avec ses économies, sans prévenir ses parents. Le vélo lui est livré le 12 janvier 2027. Elle découvre l’autonomie réelle et veut tout annuler.",
+    regles: [
+      "Un contrat est valable s’il repose sur un consentement libre et éclairé, sur la capacité des parties et sur un contenu licite (art. 1128 du Code civil).",
+      "Le dol est une tromperie volontaire (mensonge ou information déterminante cachée) qui pousse l’autre à contracter ; il vicie le consentement (art. 1130 et 1137).",
+      "Le mineur non émancipé ne peut pas contracter seul, sauf pour les actes courants conclus à des conditions normales (art. 1146 et 1148).",
+      "Un contrat vicié ou conclu par un incapable est annulable : la nullité relative est demandée par la personne protégée, et le contrat est censé n’avoir jamais existé (art. 1178 à 1181).",
+      "Contrat conclu à distance : le consommateur dispose de 14 jours pour se rétracter, à compter de la réception du bien (art. L221-18 du Code de la consommation)."
+    ],
+    questions: [
+      {
+        q: "Qualifiez le contrat conclu, identifiez les parties et les obligations principales de chacune.",
+        correction: `<p><strong>Qualification.</strong> Inès et RecycloVélo se sont accordés sur un bien (un vélo électrique reconditionné) et sur un prix (1 890 €) : il s’agit d’un contrat de vente, conclu à distance, sur Internet.</p>
+<p><strong>Les parties.</strong> RecycloVélo est le professionnel. Inès achète pour ses besoins personnels et non pour une activité professionnelle : c’est une consommatrice, et même une cyberconsommatrice puisqu’elle achète en ligne.</p>
+<p><strong>Les obligations.</strong> Inès est débitrice du prix et créancière du transfert de propriété du vélo. RecycloVélo est débiteur du transfert de propriété et créancier du prix.</p>`
+      },
+      {
+        q: "Le consentement d’Inès est-il valable ?",
+        correction: `<p><strong>Problème.</strong> Inès a acheté parce qu’on lui promettait 80 km d’autonomie, alors que la batterie en offre 30.</p>
+<p><strong>Règle.</strong> Le dol est une tromperie volontaire qui pousse l’autre à contracter. Il vicie le consentement lorsque, sans lui, la victime n’aurait pas contracté (art. 1130 et 1137).</p>
+<p><strong>Application.</strong> Le vendeur connaît l’âge de la batterie et affirme pourtant qu’elle est neuve : la tromperie est volontaire. Pour un vélo électrique, l’autonomie est déterminante : sans cette annonce, Inès n’aurait pas acheté.</p>
+<p><strong>Conclusion.</strong> Le consentement d’Inès est vicié par un dol : le contrat est annulable.</p>`
+      },
+      {
+        q: "Inès avait-elle la capacité de conclure seule ce contrat ?",
+        correction: `<p><strong>Règle.</strong> Un mineur non émancipé est incapable de contracter seul, sauf pour les actes courants conclus à des conditions normales (art. 1146 et 1148). Ses parents doivent agir à sa place.</p>
+<p><strong>Application.</strong> Inès a 16 ans : elle est mineure. Dépenser 1 890 € est une somme importante, qui ne relève pas des petits achats habituels d’une adolescente. Ses parents n’étaient pas au courant et ne l’ont pas représentée.</p>
+<p><strong>Conclusion.</strong> Inès n’avait pas la capacité d’agir seule : c’est une seconde cause d’annulation du contrat.</p>`
+      },
+      {
+        q: "Quelles solutions s’offrent à Inès, et jusqu’à quand ?",
+        correction: `<p><strong>Solution 1 : se rétracter.</strong> Il s’agit d’une vente à distance conclue avec une consommatrice : Inès dispose de 14 jours à compter de la réception du bien. Le vélo est livré le 12 janvier 2027 ; le délai court à partir du lendemain, donc 12 + 14 = 26 : elle peut se rétracter jusqu’au 26 janvier 2027 inclus. Elle n’a pas à justifier sa décision.</p>
+<p><strong>Solution 2 : demander la nullité.</strong> Le dol et l’incapacité entraînent une nullité relative. Elle seule, représentée par ses parents, peut la demander au juge. Le contrat est alors censé n’avoir jamais existé : Inès rend le vélo et le vendeur lui restitue les 1 890 €.</p>
+<p><strong>Conclusion.</strong> La rétractation est la voie la plus simple, à utiliser avant le 26 janvier 2027. Passé ce délai, il reste l’action en nullité relative.</p>`
+      }
+    ]
+  },
+
+  qcm: [
+    {
+      q: "Parmi ces définitions, laquelle correspond au contrat ?",
+      choix: ["Une décision prise seule par un chef d’entreprise", "Un accord de volontés entre plusieurs personnes qui crée des obligations", "Une sanction prononcée par un juge", "Un conseil donné sans aucun engagement"],
+      bonne: 1,
+      expl: "Un contrat suppose au moins deux parties qui s’accordent (offre + acceptation) et il crée des obligations. Une décision unilatérale ou un simple conseil n’engagent pas de cette façon."
+    },
+    {
+      q: "Dans un contrat de vente, qui est débiteur du prix ?",
+      choix: ["Le vendeur", "Le notaire", "Aucune des deux parties", "L’acheteur"],
+      bonne: 3,
+      expl: "L’acheteur doit payer le prix : il en est le débiteur, et il est créancier du transfert de propriété. Le vendeur occupe la position inverse."
+    },
+    {
+      q: "Laquelle de ces situations relève d’une obligation de résultat ?",
+      choix: ["Un médecin qui soigne un patient", "Un avocat qui défend son client", "Un transporteur qui doit remettre un colis au destinataire", "Un entraîneur qui prépare son équipe"],
+      bonne: 2,
+      expl: "Le transporteur s’engage sur un résultat précis : la livraison. Le médecin, l’avocat ou l’entraîneur s’engagent à faire de leur mieux, sans garantir le résultat."
+    },
+    {
+      q: "Laquelle de ces conditions n’est PAS exigée en principe pour qu’un contrat soit valable ?",
+      choix: ["Un écrit signé", "Un consentement libre et éclairé", "La capacité des parties", "Un contenu licite"],
+      bonne: 0,
+      expl: "En principe, l’accord des volontés suffit : l’écrit sert surtout à prouver l’accord si un conflit éclate. Les trois conditions de validité sont le consentement, la capacité et le contenu licite."
+    },
+    {
+      q: "Pour convaincre un acheteur, un vendeur affirme à tort qu’une voiture d’occasion n’a jamais eu d’accident, alors qu’il le sait. De quel vice du consentement s’agit-il ?",
+      choix: ["L’erreur spontanée de l’acheteur", "La violence", "L’incapacité de l’acheteur", "Le dol"],
+      bonne: 3,
+      expl: "Le vendeur trompe volontairement l’acheteur pour obtenir son accord : c’est un dol, une erreur provoquée. L’incapacité n’est pas un vice du consentement."
+    },
+    {
+      q: "Qui peut demander au juge la nullité relative d’un contrat ?",
+      choix: ["N’importe quel tiers", "Seulement la personne que la loi veut protéger", "Uniquement le cocontractant qui a trompé l’autre", "Le ministère public, et lui seul"],
+      bonne: 1,
+      expl: "La nullité relative protège une personne précise (par exemple celle qui a été trompée ou qui s’est méprise) : elle seule peut l’invoquer. La nullité absolue, elle, est ouverte à toute personne intéressée et au ministère public."
+    }
+  ],
+
+  vf: [
+    {
+      a: "Pour être valable, un contrat doit toujours être rédigé par écrit.",
+      vrai: false,
+      expl: "Faux. Un accord oral suffit en principe. On rédige pourtant un écrit pour pouvoir prouver le contrat si un conflit éclate."
+    },
+    {
+      a: "Un mineur qui conclut seul un achat important s’expose à l’annulation du contrat.",
+      vrai: true,
+      expl: "Vrai. Il ne peut pas agir seul : ses parents doivent le représenter, faute de quoi l’annulation est possible."
+    },
+    {
+      a: "Il suffit de respecter une seule des trois conditions de validité pour que le contrat soit valable.",
+      vrai: false,
+      expl: "Faux. Les trois conditions sont cumulatives : consentement libre et éclairé, capacité et contenu licite."
+    },
+    {
+      a: "Le ministère public peut invoquer la nullité absolue d’un contrat.",
+      vrai: true,
+      expl: "Vrai. Il représente l’État devant les tribunaux et veille au respect de l’ordre public, comme toute personne ayant un intérêt à agir."
+    },
+    {
+      a: "Une erreur entraîne toujours l’annulation du contrat, même sur un détail sans importance pour l’acheteur.",
+      vrai: false,
+      expl: "Faux. L’erreur doit être déterminante : la victime doit pouvoir prouver que, sans elle, elle n’aurait pas contracté."
+    }
+  ],
+
+  cartes: [
+    { notion: "Contrat", def: "Accord de volontés entre deux personnes ou plus (les parties), né de la rencontre d’une offre et d’une acceptation, qui crée des obligations." },
+    { notion: "Créancier / Débiteur", def: "Le créancier peut exiger l’exécution d’une obligation ; le débiteur doit l’exécuter. Dans un contrat, chaque partie est tour à tour l’un et l’autre." },
+    { notion: "Obligation de moyens / de résultat", def: "Moyens : tout mettre en œuvre pour réussir (le médecin). Résultat : atteindre le but promis (le transporteur de marchandises)." },
+    { notion: "Vices du consentement", def: "Erreur (fausse idée de la réalité), dol (tromperie volontaire), violence (menace) : le consentement n’est plus libre et éclairé." },
+    { notion: "Nullité relative / absolue", def: "Relative : seule la personne protégée peut agir. Absolue : toute personne intéressée et le ministère public. Dans les deux cas, le contrat est effacé." },
+    { notion: "Consommateur et rétractation", def: "Le consommateur agit en dehors de son activité professionnelle. À distance, il dispose de 14 jours pour revenir sur son achat ; le professionnel lui doit une information renforcée." }
+  ]
+},
+{
+  id: "politiques-economiques",
+  theme: "etat-economie",
+  numero: "3",
+  titre: "Les politiques économiques de l’État et de l’Europe",
+  resume: "Cycles, politiques budgétaire et monétaire, critères européens, offre et demande.",
+
+  cours: {
+    intro: [
+      "L’État ne se contente pas d’observer l’économie : il agit pour garder l’activité à un niveau satisfaisant.",
+      "Il dispose d’outils de court terme (politiques budgétaire et monétaire) et d’outils de long terme (politiques structurelles).",
+      "Dans l’Union européenne, ses choix sont encadrés par des règles communes et par la Banque centrale européenne."
+    ],
+    sections: [
+      {
+        titre: "1. Les objectifs et les cycles de l’activité",
+        alt: "Courbe du cycle économique avec quatre repères : reprise, expansion, récession, crise ou dépression.",
+        svg: `<svg viewBox="0 0 320 170" role="img" aria-label="Courbe du cycle économique : reprise, expansion, récession, crise ou dépression">
+<rect class="il-fond" x="2" y="2" width="316" height="166" rx="16"/>
+<line x1="16" y1="140" x2="304" y2="140" stroke="#e3dbc3" stroke-width="3" stroke-linecap="round"/>
+<path class="il-ligne" d="M16 120 C50 120 70 52 110 52 C150 52 170 128 210 128 C250 128 262 80 304 70"/>
+<circle class="il-or" cx="61" cy="86" r="6"/><circle class="il-or" cx="110" cy="52" r="6"/><circle class="il-or" cx="160" cy="90" r="6"/><circle class="il-or" cx="210" cy="128" r="6"/>
+<text class="il-s" x="34" y="72">Reprise</text>
+<text class="il-t" x="110" y="38">Expansion</text>
+<text class="il-s" x="214" y="84">Récession</text>
+<text class="il-s" x="210" y="158">Crise / dépression</text>
+</svg>`,
+        blocs: [
+          { type: "formule", texte: "Politique économique = décisions des pouvoirs publics pour atteindre des objectifs économiques" },
+          { type: "points", items: [
+            "Les pouvoirs publics sont l’État, les collectivités et la banque centrale.",
+            "Ici, l’État joue son rôle de régulation et de stabilisation : garder l’activité à un niveau satisfaisant. Ses autres rôles sont l’allocation des ressources (corriger les défaillances du marché) et la redistribution.",
+            "Finalité : élever le niveau de vie et réduire les inégalités."
+          ]},
+          { type: "tableau", titre: "Le carré magique de Kaldor", entetes: ["Objectif", "Ce que l’on cherche"], lignes: [
+            ["Croissance", "Faire augmenter le PIB"],
+            ["Plein emploi", "Lutter contre le chômage"],
+            ["Stabilité des prix", "Limiter l’inflation"],
+            ["Équilibre extérieur", "Équilibrer la balance commerciale"]
+          ]},
+          { type: "tableau", titre: "Les phases du cycle", entetes: ["Phase", "Ce qui se passe", "Conséquences"], lignes: [
+            ["Reprise", "L’activité redémarre : le PIB repart, la confiance revient", "Investissement et consommation repartent ; le chômage recule"],
+            ["Expansion", "Croissance positive et dynamique", "Les embauches se multiplient et les ménages consomment beaucoup ; les prix risquent de grimper"],
+            ["Récession", "L’activité ralentit : croissance faible, nulle ou négative", "Consommation et investissement baissent ; le chômage augmente"],
+            ["Crise / dépression", "Retournement de la conjoncture, souvent déclenché par un choc extérieur (pandémie, flambée du pétrole…). La dépression est une récession profonde et durable", "Croissance faible ou négative, chômage élevé"]
+          ]}
+        ]
+      },
+      {
+        titre: "2. Les politiques conjoncturelles (court terme)",
+        alt: "À gauche une balance dépenses / recettes (politique budgétaire), à droite un cadran de taux directeur (politique monétaire).",
+        svg: `<svg viewBox="0 0 320 170" role="img" aria-label="Balance dépenses et recettes de l’État ; cadran du taux directeur">
+<rect class="il-fond" x="2" y="2" width="316" height="166" rx="16"/>
+<text class="il-t" x="80" y="26">Politique budgétaire</text>
+<line class="il-ligne" x1="80" y1="46" x2="80" y2="112"/>
+<line class="il-ligne" x1="30" y1="54" x2="130" y2="54"/>
+<polygon class="il-teal" points="62,124 98,124 80,108"/>
+<path class="il-ligne-or" d="M30 54 L18 84 M30 54 L42 84 M130 54 L118 84 M130 54 L142 84"/>
+<path class="il-or-l" d="M14 84 H46 Q46 98 30 98 Q14 98 14 84Z" stroke="#e8741c" stroke-width="2"/>
+<path class="il-or-l" d="M114 84 H146 Q146 98 130 98 Q114 98 114 84Z" stroke="#e8741c" stroke-width="2"/>
+<text class="il-s" x="30" y="116">Dépenses</text><text class="il-s" x="130" y="116">Recettes</text>
+<text class="il-s" x="80" y="150">Le budget de l’État</text>
+<line x1="160" y1="18" x2="160" y2="152" stroke="#e3dbc3" stroke-width="2" stroke-dasharray="5 5"/>
+<text class="il-t" x="240" y="26">Politique monétaire</text>
+<path class="il-ligne" d="M190 118 A50 50 0 0 1 290 118" style="stroke-width:8"/>
+<line class="il-ligne-or" x1="240" y1="118" x2="266" y2="78" style="stroke-width:5"/>
+<circle class="il-teal" cx="240" cy="118" r="8"/>
+<text class="il-s" x="240" y="146">Taux directeur de la BCE</text>
+</svg>`,
+        blocs: [
+          { type: "formule", texte: "Politique conjoncturelle = action de court terme sur l’activité (budget + monnaie)" },
+          { type: "points", items: [
+            "Politique budgétaire : l’État modifie ce qu’il dépense et ce qu’il encaisse pour influencer la conduite des agents (ménages, entreprises, banques).",
+            "Les recettes et dépenses sont prévues chaque année dans le budget, voté par le Parlement à la fin de l’année pour l’année suivante."
+          ]},
+          { type: "tableau", titre: "Relance ou rigueur ?", entetes: ["", "Relance", "Rigueur (austérité)"], lignes: [
+            ["Dépenses publiques", "Augmentent", "Diminuent"],
+            ["Impôts et taxes", "Baissent", "Augmentent"],
+            ["But", "Stimuler les achats des ménages et les projets des entreprises", "Limiter le déficit"],
+            ["Limites", "Le déficit grimpe ; les ménages peuvent épargner par crainte d’impôts futurs", "Elle freine l’activité ; risque d’évasion fiscale"]
+          ]},
+          { type: "points", items: [
+            "La relance est d’inspiration keynésienne : plus de dépense publique → revenus en hausse → plus de demande → les entreprises produisent et embauchent → les recettes publiques remontent.",
+            "Politique contracyclique : elle va à l’encontre de la conjoncture (relance quand l’activité ralentit, comme le « quoi qu’il en coûte » face au covid).",
+            "Politique procyclique : elle suit la conjoncture et l’amplifie (rigueur quand l’activité ralentit)."
+          ]},
+          { type: "tableau", titre: "Politique monétaire : le taux directeur", entetes: ["", "Taux directeur en hausse", "Taux directeur en baisse"], lignes: [
+            ["Coût du crédit", "Plus élevé", "Moins élevé"],
+            ["Crédit, consommation, investissement", "Diminuent", "Augmentent"],
+            ["Effet sur les prix", "L’inflation est freinée", "Risque de hausse des prix"],
+            ["Type de politique", "Restrictive", "De relance"]
+          ]},
+          { type: "points", items: [
+            "Le taux directeur correspond au prix que paient les banques commerciales pour se procurer de la monnaie, qu’elles prêtent ensuite aux ménages, aux entreprises et à l’État.",
+            "Depuis 1999, la BCE conduit la politique monétaire de la zone euro, qui compte 21 États membres depuis le 1er janvier 2026."
+          ]},
+          { type: "formule", texte: "Critères européens : déficit public ≤ 3 % du PIB · dette publique ≤ 60 % du PIB" },
+          { type: "points", items: [
+            "Ces seuils viennent du pacte de stabilité et de croissance. Depuis la réforme de 2024, ils sont maintenus, mais leur suivi repose sur une trajectoire de dépenses."
+          ]}
+        ]
+      },
+      {
+        titre: "3. Les politiques structurelles, l’offre et la demande",
+        alt: "À gauche une usine (politique de l’offre), à droite un chariot (politique de la demande), reliés par une double flèche : le dilemme.",
+        svg: `<svg viewBox="0 0 320 170" role="img" aria-label="Usine pour la politique de l’offre, chariot pour la politique de la demande">
+<rect class="il-fond" x="2" y="2" width="316" height="166" rx="16"/>
+<rect class="il-teal" x="84" y="34" width="12" height="28"/>
+<rect class="il-teal-l" x="26" y="74" width="74" height="46" stroke="#0f7b8a" stroke-width="3"/>
+<polygon class="il-teal" points="26,74 26,58 50,74 50,58 74,74 74,58 100,74"/>
+<rect class="il-or" x="38" y="94" width="14" height="26"/><rect class="il-ivoire" x="62" y="90" width="12" height="10"/><rect class="il-ivoire" x="80" y="90" width="12" height="10"/>
+<text class="il-t" x="64" y="140">Offre</text><text class="il-s" x="66" y="156">aider les entreprises</text>
+<path class="il-ligne-or" d="M212 62 H226 L238 104"/>
+<path class="il-or-l" d="M230 76 H292 L282 104 H238Z" stroke="#e8741c" stroke-width="3" stroke-linejoin="round"/>
+<circle class="il-or" cx="246" cy="116" r="6"/><circle class="il-or" cx="276" cy="116" r="6"/>
+<text class="il-t" x="254" y="140">Demande</text><text class="il-s" x="252" y="156">soutenir les ménages</text>
+<line class="il-ligne" x1="118" y1="98" x2="194" y2="98"/>
+<polygon class="il-teal" points="108,98 120,91 120,105"/><polygon class="il-teal" points="204,98 192,91 192,105"/>
+<text class="il-s" x="156" y="84">Dilemme</text>
+</svg>`,
+        blocs: [
+          { type: "tableau", titre: "Deux horizons de temps", entetes: ["", "Conjoncturelle", "Structurelle"], lignes: [
+            ["Durée", "Court terme", "Moyen et long terme"],
+            ["Outils", "Budget de l’État, taux directeur", "Concurrence, recherche et innovation, industrie, aménagement du territoire, emploi, environnement"],
+            ["But", "Stabiliser l’activité", "Améliorer le fonctionnement des marchés et la compétitivité"]
+          ]},
+          { type: "points", items: [
+            "Une politique structurelle vise un secteur bien précis et prépare la croissance de long terme."
+          ]},
+          { type: "tableau", titre: "Le dilemme offre / demande", entetes: ["", "Politique de l’offre", "Politique de la demande"], lignes: [
+            ["Qui soutient-on ?", "Les entreprises", "Les ménages et leur consommation"],
+            ["Idée", "Produire à moindre coût pour être plus compétitif", "Faire monter la demande pour que les entreprises produisent plus"],
+            ["Outils", "Baisser le coût du travail, baisser l’impôt sur les sociétés, lutter contre la concurrence déloyale", "Baisser les impôts des ménages, verser des aides, soutenir les prix"]
+          ]},
+          { type: "points", items: [
+            "Les deux politiques peuvent être choisies tour à tour ou en même temps, selon que l’on cherche à agir à court ou à long terme.",
+            "Pour financer ses dépenses, l’État utilise les prélèvements (impôts, cotisations) ou l’emprunt, qui alourdit la dette publique."
+          ]}
+        ]
+      }
+    ],
+    retenir: [
+      "Une politique économique poursuit quatre objectifs (carré magique de Kaldor) : croissance, plein emploi, stabilité des prix, équilibre extérieur.",
+      "Le cycle alterne reprise, expansion, récession et crise ou dépression. Une politique contracyclique va à l’encontre de la conjoncture ; une politique procyclique la suit.",
+      "Politique budgétaire : relance (dépenses en hausse, impôts en baisse) ou rigueur. Limites de la relance : déficit et épargne de précaution.",
+      "Politique monétaire de la BCE : un taux directeur élevé rend le crédit cher et freine l’inflation ; un taux bas soutient le crédit et l’activité. Critères européens : 3 % de déficit, 60 % de dette.",
+      "Les politiques structurelles agissent à moyen et long terme. La politique de l’offre soutient les entreprises ; celle de la demande soutient la consommation."
+    ]
+  },
+
+  cas: {
+    titre: "Lumera face à la crise",
+    libelleRegles: "Repères économiques",
+    alt: "Trois cartes chiffrées sur le pays fictif de Lumera : PIB en recul de 1,2 %, chômage à 9,5 %, déficit de 82 milliards d’euros.",
+    svg: `<svg viewBox="0 0 320 170" role="img" aria-label="Lumera : PIB moins 1,2 pour cent, chômage 9,5 pour cent, déficit 82 milliards d’euros">
+<rect class="il-fond" x="2" y="2" width="316" height="166" rx="16"/>
+<text class="il-t" x="160" y="24">Lumera (zone euro) · PIB : 2 000 Md€</text>
+<rect class="il-or-l" x="14" y="38" width="92" height="92" rx="12" stroke="#e8741c" stroke-width="2"/>
+<text class="il-s" x="60" y="60">PIB</text><text class="il-g" x="60" y="92" style="font-size:22px;fill:#b3510c">−1,2 %</text><text class="il-s" x="60" y="116">sur l’année</text>
+<rect class="il-or-l" x="114" y="38" width="92" height="92" rx="12" stroke="#e8741c" stroke-width="2"/>
+<text class="il-s" x="160" y="60">Chômage</text><text class="il-g" x="160" y="92" style="font-size:22px;fill:#b3510c">9,5 %</text><text class="il-s" x="160" y="116">contre 7 % avant</text>
+<rect class="il-or-l" x="214" y="38" width="92" height="92" rx="12" stroke="#e8741c" stroke-width="2"/>
+<text class="il-s" x="260" y="60">Déficit public</text><text class="il-g" x="260" y="92" style="font-size:22px;fill:#b3510c">82 Md€</text><text class="il-s" x="260" y="116">dette : 1 160 Md€</text>
+<text class="il-s" x="160" y="156">Un choc extérieur fait basculer l’économie</text>
+</svg>`,
+    situation: "Lumera est un pays fictif de la zone euro. Après une sécheresse historique et une flambée du prix de l’énergie, son PIB recule de 1,2 % sur l’année et s’établit à 2 000 milliards d’euros (Md€). Le chômage passe de 7 % à 9,5 % de la population active. Pour soutenir l’activité, le gouvernement lance un plan : 30 Md€ d’investissements publics (isolation des bâtiments, irrigation) et une baisse temporaire de la TVA sur l’alimentation. À la fin de l’année, le déficit public atteint 82 Md€ et la dette publique 1 160 Md€. Dans le même temps, l’inflation de la zone euro s’établit à 4,5 % et la BCE relève son taux directeur.",
+    regles: [
+      "En récession, l’activité ralentit : la croissance est faible, nulle ou négative et le chômage augmente.",
+      "Une politique budgétaire de relance augmente les dépenses publiques et/ou baisse les impôts pour soutenir la demande. Elle est contracyclique et d’inspiration keynésienne.",
+      "Une hausse du taux directeur rend le crédit plus cher, freine la demande et limite la hausse des prix ; une baisse produit l’effet inverse.",
+      "Critères européens (pacte de stabilité et de croissance) : déficit public ≤ 3 % du PIB ; dette publique ≤ 60 % du PIB.",
+      "Un ratio en % du PIB se calcule ainsi : montant ÷ PIB × 100."
+    ],
+    questions: [
+      {
+        q: "Dans quelle phase du cycle se trouve Lumera ? Justifiez avec les données.",
+        correction: `<p><strong>Phase.</strong> Lumera est en récession, provoquée par un choc extérieur (sécheresse, prix de l’énergie).</p>
+<p><strong>Justification.</strong> Le PIB recule de 1,2 % : la croissance est négative. Le chômage monte de 7 % à 9,5 %, soit 2,5 points de plus : l’activité ralentit et les entreprises licencient plus qu’elles n’embauchent.</p>`
+      },
+      {
+        q: "Quelle politique le gouvernement mène-t-il ? Précisez ses outils et son type.",
+        correction: `<p><strong>Qualification.</strong> C’est une politique budgétaire de relance, d’inspiration keynésienne, et une politique contracyclique : elle va à l’encontre de la récession.</p>
+<p><strong>Les outils.</strong> Côté dépenses : 30 Md€ d’investissements publics. Côté recettes : une baisse temporaire de la TVA sur l’alimentation, qui allège les prix et soutient la consommation des ménages.</p>
+<p><strong>L’effet attendu.</strong> Plus de revenus et de commandes → les entreprises produisent et embauchent davantage → le chômage recule et les recettes publiques remontent. <strong>Le coût :</strong> le déficit augmente.</p>`
+      },
+      {
+        q: "Lumera respecte-t-il les critères européens ? Calculez les ratios.",
+        correction: `<p><strong>Déficit.</strong> 82 ÷ 2 000 × 100 = 4,1 % du PIB. Le plafond de 3 % correspond à 3 % × 2 000 = 60 Md€ : Lumera dépasse la limite de 22 Md€ (82 − 60).</p>
+<p><strong>Dette.</strong> 1 160 ÷ 2 000 × 100 = 58 % du PIB. Le plafond de 60 % correspond à 1 200 Md€ : la dette reste sous la limite, avec 40 Md€ de marge.</p>
+<p><strong>Conclusion.</strong> Le critère de dette est respecté, pas celui du déficit (4,1 % contre 3 % maximum).</p>`
+      },
+      {
+        q: "La BCE relève son taux directeur. Quel effet est attendu, et pourquoi cela va-t-il à l’opposé de la politique du gouvernement ?",
+        correction: `<p><strong>Effet attendu.</strong> Un taux directeur plus haut rend le crédit plus cher : ménages et entreprises empruntent moins, consomment et investissent moins. La demande se calme et la hausse des prix (4,5 % d’inflation) est freinée. C’est une politique monétaire restrictive.</p>
+<p><strong>Tension.</strong> Le gouvernement cherche au contraire à soutenir la demande pour sortir de la récession. Les deux politiques agissent en sens opposés. La BCE décide pour toute la zone euro, où l’inflation est élevée, alors que Lumera, en récession, aurait plutôt besoin d’un crédit bon marché.</p>`
+      }
+    ]
+  },
+
+  qcm: [
+    {
+      q: "Lequel de ces objectifs ne fait pas partie du carré magique de Kaldor ?",
+      choix: ["La croissance du PIB", "La lutte contre le chômage", "La réduction du nombre de fonctionnaires", "L’équilibre du commerce extérieur"],
+      bonne: 2,
+      expl: "Les quatre objectifs sont la croissance, le plein emploi, des prix stables et un commerce extérieur équilibré. Réduire le nombre de fonctionnaires n’en fait pas partie."
+    },
+    {
+      q: "Dans quelle phase du cycle l’activité redémarre-t-elle, la confiance revenant et le chômage commençant à reculer ?",
+      choix: ["La récession", "La reprise", "La crise", "La dépression"],
+      bonne: 1,
+      expl: "La reprise marque le redémarrage : le PIB augmente à nouveau, la confiance revient, l’investissement et la consommation repartent, ce qui fait reculer le chômage."
+    },
+    {
+      q: "Qu’est-ce qu’une politique contracyclique ?",
+      choix: ["Une politique qui va à l’encontre de la conjoncture pour la corriger", "Une politique qui suit et amplifie la tendance de l’économie", "Une politique décidée uniquement par la banque centrale", "Une politique menée uniquement à long terme"],
+      bonne: 0,
+      expl: "Elle agit à contre-courant : par exemple une relance quand l’activité ralentit. Suivre la tendance, c’est la politique procyclique."
+    },
+    {
+      q: "Pour soutenir l’activité, un gouvernement augmente ses dépenses et baisse certains impôts. De quelle politique s’agit-il ?",
+      choix: ["D’une politique monétaire restrictive", "D’une politique d’austérité", "D’une politique structurelle de la concurrence", "D’une politique budgétaire de relance"],
+      bonne: 3,
+      expl: "Jouer sur le budget de l’État (ce qu’il dépense et ce qu’il encaisse) relève de la politique budgétaire ; les augmenter et alléger les impôts pour stimuler la demande, c’est une relance. L’austérité fait l’inverse."
+    },
+    {
+      q: "Pourquoi la BCE relève-t-elle son taux directeur ?",
+      choix: ["Pour encourager les ménages à s’endetter", "Pour augmenter les dépenses de l’État", "Pour freiner la demande et limiter la hausse des prix", "Pour faire baisser le chômage immédiatement"],
+      bonne: 2,
+      expl: "Un taux directeur plus élevé renchérit le crédit : la demande de crédit et de biens diminue, ce qui limite l’inflation."
+    },
+    {
+      q: "Selon le pacte de stabilité et de croissance, jusqu’à quel niveau le déficit public ne doit-il pas dépasser ?",
+      choix: ["1 % du PIB", "3 % du PIB", "6 % du PIB", "60 % du PIB"],
+      bonne: 1,
+      expl: "Le déficit public ne doit pas dépasser 3 % du PIB. Le seuil de 60 % du PIB concerne la dette publique."
+    }
+  ],
+
+  vf: [
+    {
+      a: "La politique budgétaire consiste, pour l’État, à jouer sur son budget : ce qu’il dépense et ce qu’il encaisse.",
+      vrai: true,
+      expl: "Vrai. En modifiant ses dépenses et ses prélèvements, l’État influence les décisions des ménages et des entreprises."
+    },
+    {
+      a: "Quand l’activité ralentit, une politique de rigueur est une politique contracyclique.",
+      vrai: false,
+      expl: "Faux. La rigueur suit la tendance et l’amplifie : elle est procyclique. Dans ce cas, la politique contracyclique serait une relance."
+    },
+    {
+      a: "Une baisse du taux directeur rend le crédit plus cher.",
+      vrai: false,
+      expl: "Faux. Elle le rend moins cher, ce qui encourage les ménages et les entreprises à emprunter pour consommer ou investir."
+    },
+    {
+      a: "Une politique structurelle agit à moyen et long terme pour améliorer le fonctionnement des marchés et la compétitivité.",
+      vrai: true,
+      expl: "Vrai. Concurrence, innovation, industrie, aménagement du territoire : ces politiques préparent la croissance de long terme."
+    },
+    {
+      a: "Une politique de l’offre cherche avant tout à soutenir la consommation des ménages.",
+      vrai: false,
+      expl: "Faux. La politique de l’offre soutient les entreprises (coût du travail, impôts) ; c’est la politique de la demande qui soutient la consommation."
+    }
+  ],
+
+  cartes: [
+    { notion: "Carré magique de Kaldor", def: "Quatre objectifs de la politique économique : croissance, lutte contre le chômage, stabilité des prix et équilibre du commerce extérieur." },
+    { notion: "Phases du cycle", def: "Reprise (l’activité redémarre), expansion (croissance dynamique), récession (l’activité ralentit), crise ou dépression (retournement, chômage élevé)." },
+    { notion: "Contracyclique / procyclique", def: "Contracyclique : va à l’encontre de la conjoncture (relance quand l’activité ralentit). Procyclique : suit la conjoncture et l’amplifie." },
+    { notion: "Relance / rigueur", def: "Relance : dépenses publiques en hausse et impôts en baisse pour soutenir la demande. Rigueur : dépenses en baisse et prélèvements en hausse." },
+    { notion: "Taux directeur", def: "Taux auquel les banques commerciales empruntent. Le relever freine le crédit et l’inflation ; le baisser encourage l’endettement, la consommation et l’investissement." },
+    { notion: "Politique de l’offre / de la demande", def: "Offre : soutenir les entreprises (coût du travail, impôts). Demande : soutenir la consommation des ménages." }
+  ]
+}
+];
+
+/* ============================================================
+   MOTEUR (identique pour tous les chapitres)
+   ============================================================ */
+const COL_OK = "#2f9e44", COL_KO = "#d62828";
+const ONGLETS = [
+  { id: "cours",  nom: "Cours" },
+  { id: "cas",    nom: "Cas BAC" },
+  { id: "qcm",    nom: "QCM",         valide: "qcm" },
+  { id: "vf",     nom: "Vrai / Faux", valide: "vf" },
+  { id: "cartes", nom: "Flashcards",  valide: "cartes" }
+];
+const racine = document.getElementById("app");
+let vue = { page: "niveaux", niveauId: null, matiereId: null, chapId: null, onglet: "cours" };
+
+/* --- progression (localStorage uniquement, aucune donnée envoyée) --- */
+function chargerProgres() {
+  try { return JSON.parse(localStorage.getItem(APP.cle)) || {}; } catch (e) { return {}; }
+}
+let progres = chargerProgres();
+function sauverProgres() {
+  try { localStorage.setItem(APP.cle, JSON.stringify(progres)); } catch (e) { /* stockage indisponible */ }
+}
+function fait(chapId, cle) {
+  const p = progres[chapId];
+  return !!(p && p[cle] && p[cle].fait);
+}
+function chapitreValide(chapId) {
+  return fait(chapId, "qcm") && fait(chapId, "vf") && fait(chapId, "cartes");
+}
+function marquerFait(chapId, cle, score, total) {
+  if (!progres[chapId]) progres[chapId] = {};
+  progres[chapId][cle] = { fait: true, score: score, total: total };
+  sauverProgres();
+}
+
+/* --- accès aux données --- */
+function trouverChap(id) { return CHAPITRES.find(c => c.id === id); }
+function trouverTheme(id) { return THEMES.find(t => t.id === id) || THEMES[0]; }
+function trouverMatiere(id) { return MATIERES.find(m => m.id === id); }
+function trouverNiveau(id) { return NIVEAUX.find(n => n.id === id); }
+function matiereDe(chap) { return trouverMatiere(trouverTheme(chap.theme).matiere); }
+function chapitresDeMatiere(matId) { return CHAPITRES.filter(c => { const m = matiereDe(c); return m && m.id === matId; }); }
+function matieresDeNiveau(nivId) { return MATIERES.filter(m => m.niveau === nivId); }
+function chapitresDeNiveau(nivId) { return CHAPITRES.filter(c => { const m = matiereDe(c); return m && m.niveau === nivId; }); }
+
+/* --- progression agrégée (par matière, par niveau, globale) --- */
+function stats(liste) {
+  const total = liste.length;
+  const valides = liste.filter(c => chapitreValide(c.id)).length;
+  return { total: total, valides: valides, pct: total ? Math.round(valides * 100 / total) : 0 };
+}
+function texteProgres(st) {
+  return st.valides + " chapitre" + (st.valides > 1 ? "s" : "") + " validé" + (st.valides > 1 ? "s" : "") + " sur " + st.total;
+}
+function barreProgres(st) {
+  return `<div class="mini-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${st.pct}"><span style="width:${st.pct}%"></span></div>`;
+}
+
+/* --- pied de page --- */
+document.getElementById("pied").textContent = "Révisions BAC · " + APP.lycee + " · " + APP.ville;
+document.title = "Révisions BAC · STMG";
+
+/* --- barre de navigation commune : bouton retour + titre --- */
+function enteteNav(texteRetour, titre) {
+  return `<div class="barre-haut">
+    <button type="button" class="nav-btn retour">${texteRetour}</button>
+    <p class="titre-chap">${titre}</p>
+  </div>`;
+}
+
+/* --- étape 1 : choix du niveau --- */
+function afficherAccueil() {
+  vue = { page: "niveaux", niveauId: null, matiereId: null, chapId: null, onglet: "cours" };
+  const st = stats(CHAPITRES);
+  racine.innerHTML = `
+    <header class="hero">
+      <p class="niveau">STMG · Révisions du BAC</p>
+      <h1>Révisions BAC</h1>
+      <div class="prog">
+        <div class="prog-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${st.pct}"><span style="width:${st.pct}%"></span></div>
+        <p class="prog-txt">${texteProgres(st)}</p>
+      </div>
+    </header>
+    <details class="install">
+      <summary>📲 Installer l’appli sur mon téléphone</summary>
+      <p><strong>Android (Chrome) :</strong></p>
+      <ol><li>Ouvre le menu ⋮ en haut à droite.</li><li>Touche « Installer l’application » (ou « Ajouter à l’écran d’accueil »).</li></ol>
+      <p><strong>iPhone (Safari uniquement) :</strong></p>
+      <ol><li>Touche le bouton Partager (le carré avec une flèche).</li><li>Choisis « Sur l’écran d’accueil », puis « Ajouter ».</li></ol>
+      <p>Ensuite, l’appli marche même sans connexion. Ta progression reste sur ton téléphone.</p>
+    </details>
+    <h2 class="etape">Choisis ton niveau</h2>
+    ${NIVEAUX.map(n => {
+      const s = stats(chapitresDeNiveau(n.id));
+      const nb = matieresDeNiveau(n.id).length;
+      return `<button type="button" class="carte-nav carte-niveau" data-niveau="${n.id}" style="--theme:#0f7b8a">
+        <span class="nav-titre">${n.nom} <span class="nav-sous">${n.sous}</span></span>
+        <span class="nav-detail">${nb} matière${nb > 1 ? "s" : ""} · ${texteProgres(s)}</span>
+        ${barreProgres(s)}
+      </button>`;
+    }).join("")}`;
+  racine.querySelectorAll(".carte-niveau").forEach(b => {
+    b.addEventListener("click", () => afficherNiveau(b.dataset.niveau));
+  });
+  window.scrollTo(0, 0);
+}
+
+/* --- étape 2 : choix de la matière --- */
+function afficherNiveau(nivId) {
+  const n = trouverNiveau(nivId);
+  if (!n) return afficherAccueil();
+  vue = { page: "matieres", niveauId: nivId, matiereId: null, chapId: null, onglet: "cours" };
+  const mats = matieresDeNiveau(nivId);
+  racine.innerHTML = `
+    ${enteteNav("← Niveaux", n.nom + " " + n.sous)}
+    <h2 class="etape">Choisis ta matière</h2>
+    ${mats.length ? mats.map(m => {
+      const chs = chapitresDeMatiere(m.id);
+      const s = stats(chs);
+      return `<button type="button" class="carte-nav carte-matiere" data-matiere="${m.id}" style="--theme:${m.couleur}">
+        <span class="nav-titre"><span class="nav-icone" aria-hidden="true">${m.icone}</span> ${m.nom}</span>
+        <span class="nav-detail">${chs.length} chapitre${chs.length > 1 ? "s" : ""} · ${texteProgres(s)}</span>
+        ${barreProgres(s)}
+      </button>`;
+    }).join("") : '<p class="vide">Aucune matière pour ce niveau pour le moment.</p>'}`;
+  racine.querySelector(".retour").addEventListener("click", afficherAccueil);
+  racine.querySelectorAll(".carte-matiere").forEach(b => {
+    b.addEventListener("click", () => afficherMatiere(b.dataset.matiere));
+  });
+  window.scrollTo(0, 0);
+}
+
+/* --- étape 3 : liste des chapitres d'une matière, classés par thème --- */
+function afficherMatiere(matId) {
+  const m = trouverMatiere(matId);
+  if (!m) return afficherAccueil();
+  const n = trouverNiveau(m.niveau);
+  vue = { page: "chapitres", niveauId: m.niveau, matiereId: matId, chapId: null, onglet: "cours" };
+  const st = stats(chapitresDeMatiere(matId));
+  const parTheme = THEMES.filter(t => t.matiere === matId).map(t => {
+    const chaps = CHAPITRES.filter(c => c.theme === t.id);
+    if (!chaps.length) return "";
+    return `<section class="theme" style="--theme:${t.couleur}">
+      <h2 class="theme-titre">${t.nom}</h2>
+      ${chaps.map(c => carteChapitre(c)).join("")}
+    </section>`;
+  }).join("");
+  racine.innerHTML = `
+    ${enteteNav("← " + n.nom, m.nom + " · " + n.nom)}
+    <div class="bloc-prog" style="--theme:${m.couleur}">
+      ${barreProgres(st)}
+      <p class="prog-txt-matiere">${texteProgres(st)}</p>
+    </div>
+    ${parTheme}`;
+  racine.querySelector(".retour").addEventListener("click", () => afficherNiveau(m.niveau));
+  racine.querySelectorAll(".carte-chap").forEach(btn => {
+    btn.addEventListener("click", () => afficherChapitre(btn.dataset.id, "cours"));
+  });
+  window.scrollTo(0, 0);
+}
+
+function carteChapitre(c) {
+  const ok = chapitreValide(c.id);
+  const pastille = (cle, nom) => `<span class="pastille ${fait(c.id, cle) ? "fait" : ""}">${fait(c.id, cle) ? "✓ " : ""}${nom}</span>`;
+  return `<button type="button" class="carte-chap ${ok ? "valide" : ""}" data-id="${c.id}">
+    ${c.numero ? `<p class="num">Chapitre ${c.numero}</p>` : ""}
+    <p class="titre">${c.titre}${ok ? '<span class="badge-valide">Validé</span>' : ""}</p>
+    <p class="resume">${c.resume}</p>
+    <span class="pastilles">${pastille("qcm", "QCM")}${pastille("vf", "Vrai / Faux")}${pastille("cartes", "Flashcards")}</span>
+  </button>`;
+}
+
+/* --- étape 4 : un chapitre et ses cinq onglets --- */
+function afficherChapitre(chapId, onglet) {
+  const c = trouverChap(chapId);
+  if (!c) return afficherAccueil();
+  const m = matiereDe(c);
+  const t = trouverTheme(c.theme);
+  vue = { page: "chapitre", niveauId: m ? m.niveau : null, matiereId: m ? m.id : null, chapId: chapId, onglet: onglet };
+
+  racine.innerHTML = `
+    <div class="chapitre" style="--theme:${t.couleur}">
+      ${enteteNav("← Chapitres", c.titre)}
+      <div class="onglets" role="tablist">
+        ${ONGLETS.map(o => `<button type="button" role="tab" class="nav-btn onglet" data-onglet="${o.id}" aria-selected="${o.id === onglet}">${o.nom}${o.valide && fait(chapId, o.valide) ? '<span class="coche">✓</span>' : ""}</button>`).join("")}
+      </div>
+      <div class="contenu" id="contenu"></div>
+    </div>`;
+
+  racine.querySelector(".retour").addEventListener("click", () => m ? afficherMatiere(m.id) : afficherAccueil());
+  racine.querySelectorAll(".onglet").forEach(b => {
+    b.addEventListener("click", () => afficherChapitre(chapId, b.dataset.onglet));
+  });
+
+  const hote = document.getElementById("contenu");
+  if (onglet === "cours") rendreCours(c, hote);
+  else if (onglet === "cas") rendreCas(c, hote);
+  else if (onglet === "qcm") rendreQCM(c, hote);
+  else if (onglet === "vf") rendreVF(c, hote);
+  else if (onglet === "cartes") rendreCartes(c, hote);
+  window.scrollTo(0, 0);
+}
+
+/* --- cours --- */
+function rendreBloc(b) {
+  if (b.type === "texte") return `<p>${b.texte}</p>`;
+  if (b.type === "points") return `<ul class="points">${b.items.map(i => `<li>${i}</li>`).join("")}</ul>`;
+  if (b.type === "formule") return `<div class="formule">${b.texte}</div>`;
+  if (b.type === "tableau") {
+    return `${b.titre ? `<p class="t-titre">${b.titre}</p>` : ""}<div class="table-wrap"><table>
+      <thead><tr>${b.entetes.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead>
+      <tbody>${b.lignes.map(l => `<tr>${l.map((cell, i) => i === 0 ? `<th scope="row">${cell}</th>` : `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table></div>`;
+  }
+  return "";
+}
+function rendreCours(c, hote) {
+  const k = c.cours;
+  hote.innerHTML = `
+    <div class="intro">${k.intro.map(l => `<p>${l}</p>`).join("")}</div>
+    ${k.sections.map(s => `<section class="section">
+      <h3>${s.titre}</h3>
+      <figure class="illu" style="margin:6px 0 12px">${s.svg}</figure>
+      ${s.blocs.map(rendreBloc).join("")}
+    </section>`).join("")}
+    <aside class="retenir"><h3>À retenir</h3><ol>${k.retenir.map(r => `<li>${r}</li>`).join("")}</ol></aside>`;
+}
+
+/* --- cas BAC --- */
+function rendreCas(c, hote) {
+  const k = c.cas;
+  hote.innerHTML = `
+    <h2>${k.titre}</h2>
+    <figure class="illu orange" style="margin:8px 0">${k.svg}</figure>
+    <div class="encadre"><h4>Situation</h4><p>${k.situation}</p></div>
+    <div class="encadre regle"><h4>${k.libelleRegles || "Règle de droit"}</h4><ul class="points">${k.regles.map(r => `<li>${r}</li>`).join("")}</ul></div>
+    <h3>Questions</h3>
+    ${k.questions.map((q, i) => `<div class="cas-q" data-i="${i}">
+      <p class="cas-q-t"><strong>${i + 1}.</strong> ${q.q}</p>
+      <button type="button" class="nav-btn reveal">Voir la correction</button>
+      <div class="correction" hidden>${q.correction}</div>
+    </div>`).join("")}`;
+  hote.querySelectorAll(".cas-q").forEach(bloc => {
+    const bouton = bloc.querySelector(".reveal");
+    const corr = bloc.querySelector(".correction");
+    bouton.addEventListener("click", () => {
+      const ouvert = !corr.hidden;
+      corr.hidden = ouvert;
+      bouton.textContent = ouvert ? "Voir la correction" : "Masquer la correction";
+    });
+  });
+}
+
+/* --- coloration d'un bloc de réponses (QCM et vrai / faux) --- */
+function colorer(bloc, indexBonne, indexChoisi) {
+  bloc.querySelectorAll(".rep").forEach((b, j) => {
+    b.disabled = true;
+    b.classList.remove("ok", "ko");
+    b.style.background = "";
+    b.style.borderColor = "";
+    if (j === indexBonne) {
+      b.classList.add("ok");
+      b.style.background = COL_OK; b.style.borderColor = COL_OK; b.style.color = "#fff";
+    } else if (j === indexChoisi) {
+      b.classList.add("ko");
+      b.style.background = COL_KO; b.style.borderColor = COL_KO; b.style.color = "#fff";
+    }
+  });
+}
+function messageScore(s, n) {
+  const r = s / n;
+  if (r === 1) return "Sans faute, bravo !";
+  if (r >= 0.67) return "Très bien, tu maîtrises l’essentiel.";
+  if (r >= 0.34) return "C’est un bon début : relis le cours et recommence.";
+  return "Pas de panique : reprends le cours puis retente.";
+}
+
+/* --- QCM : un bloc par question, boutons recherchés dans le bloc --- */
+function rendreQCM(c, hote) {
+  const qs = c.qcm;
+  let score = 0, repondues = 0;
+  hote.innerHTML = qs.map((q, i) => `<div class="q-block" data-i="${i}" ${i ? "hidden" : ""}>
+      <p class="q-count">Question ${i + 1} sur ${qs.length}</p>
+      <p class="q-text">${q.q}</p>
+      ${q.choix.map((ch, j) => `<button type="button" class="rep" data-j="${j}"><span class="lettre">${"ABCD"[j]}</span><span>${ch}</span></button>`).join("")}
+      <div class="expl" hidden></div>
+      <button type="button" class="nav-btn suivant" hidden>${i < qs.length - 1 ? "Question suivante" : "Voir mon score"}</button>
+    </div>`).join("") + `<div class="score-box" hidden></div>`;
+
+  const blocs = hote.querySelectorAll(".q-block");
+  const boite = hote.querySelector(".score-box");
+  blocs.forEach(bloc => {
+    const i = Number(bloc.dataset.i);
+    const q = qs[i];
+    bloc.querySelectorAll(".rep").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (bloc.dataset.repondu) return;
+        bloc.dataset.repondu = "1";
+        const choisi = Number(btn.dataset.j);
+        colorer(bloc, q.bonne, choisi);
+        if (choisi === q.bonne) score++;
+        repondues++;
+        const e = bloc.querySelector(".expl");
+        e.innerHTML = `<p><strong>${choisi === q.bonne ? "Bonne réponse." : "Mauvaise réponse."}</strong> ${q.expl}</p>`;
+        e.hidden = false;
+        bloc.querySelector(".suivant").hidden = false;
+      });
+    });
+    bloc.querySelector(".suivant").addEventListener("click", () => {
+      bloc.hidden = true;
+      if (i < qs.length - 1) {
+        blocs[i + 1].hidden = false;
+      } else {
+        marquerFait(c.id, "qcm", score, qs.length);
+        boite.innerHTML = `<p>Ton score</p><p class="gros">${score} / ${qs.length}</p><p>${messageScore(score, qs.length)}</p>
+          <button type="button" class="nav-btn recommencer">Recommencer le QCM</button>`;
+        boite.hidden = false;
+        boite.querySelector(".recommencer").addEventListener("click", () => rendreQCM(c, hote));
+        majCoche("qcm");
+      }
+      window.scrollTo(0, 0);
+    });
+  });
+}
+
+/* --- Vrai / Faux --- */
+function rendreVF(c, hote) {
+  const items = c.vf;
+  let score = 0, repondues = 0;
+  hote.innerHTML = items.map((it, i) => `<div class="q-block vf-block" data-i="${i}" style="margin-bottom:12px">
+      <p class="q-count">Affirmation ${i + 1} sur ${items.length}</p>
+      <p class="q-text">${it.a}</p>
+      <div class="vf-reps">
+        <button type="button" class="rep" data-j="0">Vrai</button>
+        <button type="button" class="rep" data-j="1">Faux</button>
+      </div>
+      <div class="expl" hidden></div>
+    </div>`).join("") + `<div class="score-box" hidden></div>`;
+
+  const boite = hote.querySelector(".score-box");
+  hote.querySelectorAll(".vf-block").forEach(bloc => {
+    const it = items[Number(bloc.dataset.i)];
+    const indexBonne = it.vrai ? 0 : 1;
+    bloc.querySelectorAll(".rep").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (bloc.dataset.repondu) return;
+        bloc.dataset.repondu = "1";
+        const choisi = Number(btn.dataset.j);
+        colorer(bloc, indexBonne, choisi);
+        if (choisi === indexBonne) score++;
+        repondues++;
+        const e = bloc.querySelector(".expl");
+        e.innerHTML = `<p>${it.expl}</p>`;
+        e.hidden = false;
+        if (repondues === items.length) {
+          marquerFait(c.id, "vf", score, items.length);
+          boite.innerHTML = `<p>Ton score</p><p class="gros">${score} / ${items.length}</p><p>${messageScore(score, items.length)}</p>
+            <button type="button" class="nav-btn recommencer">Recommencer</button>`;
+          boite.hidden = false;
+          boite.querySelector(".recommencer").addEventListener("click", () => rendreVF(c, hote));
+          majCoche("vf");
+        }
+      });
+    });
+  });
+}
+
+/* --- Flashcards --- */
+function rendreCartes(c, hote) {
+  const cartes = c.cartes;
+  const vues = new Set();
+  hote.innerHTML = `<p class="compteur">Touche une carte pour la retourner</p>
+    <div class="cartes-grille">${cartes.map((k, i) => `<button type="button" class="carte" data-i="${i}" aria-pressed="false">
+      <span class="recto">${k.notion}<span class="astuce">Touche pour voir la définition</span></span>
+      <span class="verso" hidden>${k.def}</span>
+    </button>`).join("")}</div>
+    <div class="fini" hidden>Toutes les cartes sont vues : bravo !</div>`;
+  const compteur = hote.querySelector(".compteur");
+  hote.querySelectorAll(".carte").forEach(carte => {
+    carte.addEventListener("click", () => {
+      const i = Number(carte.dataset.i);
+      const verso = carte.querySelector(".verso");
+      const recto = carte.querySelector(".recto");
+      const retourne = verso.hidden;
+      verso.hidden = !retourne;
+      recto.hidden = retourne;
+      carte.classList.toggle("retournee", retourne);
+      carte.setAttribute("aria-pressed", String(retourne));
+      vues.add(i);
+      compteur.textContent = vues.size + " carte" + (vues.size > 1 ? "s" : "") + " vue" + (vues.size > 1 ? "s" : "") + " sur " + cartes.length;
+      if (vues.size === cartes.length) {
+        hote.querySelector(".fini").hidden = false;
+        marquerFait(c.id, "cartes", vues.size, cartes.length);
+        majCoche("cartes");
+      }
+    });
+  });
+}
+
+/* ajoute la coche sur l'onglet une fois l'activité terminée */
+function majCoche(cle) {
+  const onglet = racine.querySelector('.onglet[data-onglet="' + cle + '"]');
+  if (onglet && !onglet.querySelector(".coche")) onglet.insertAdjacentHTML("beforeend", '<span class="coche">✓</span>');
+}
+
+/* --- démarrage + service worker --- */
+afficherAccueil();
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => { /* hors connexion ou non supporté */ });
+  });
+}
+</script>
+</body>
+</html>
